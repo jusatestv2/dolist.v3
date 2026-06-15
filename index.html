@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Master List</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #1C1C1E;
+  --surface: #2C2C2E;
+  --surface2: #3A3A3C;
+  --surface3: #48484A;
+  --border: #48484A;
+  --border-soft: #3A3A3C;
+  --text: #F5F5F0;
+  --text-dim: #8E8E93;
+  --text-faint: #636366;
+  --accent: #FFD60A;
+  --accent-dim: rgba(255,214,10,0.12);
+  --green: #32D74B;
+  --green-dim: rgba(50,215,75,0.12);
+  --red: #FF453A;
+  --red-dim: rgba(255,69,58,0.15);
+  --blue: #0A84FF;
+  --blue-dim: rgba(10,132,255,0.12);
+  --orange: #FF9F0A;
+  --orange-dim: rgba(255,159,10,0.12);
+  --purple: #BF5AF2;
+  --purple-dim: rgba(191,90,242,0.12);
+  --radius: 13px;
+  --radius-sm: 9px;
+  --radius-xs: 6px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  min-height: 100vh;
+  padding-bottom: 80px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Sticky header ── */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  background: rgba(28,28,30,0.94);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 11px;
+}
+
+.app-title { font-size: 26px; font-weight: 700; letter-spacing: -0.6px; }
+.app-title span { color: var(--accent); }
+
+.overall-wrap { display: flex; align-items: center; gap: 8px; }
+.overall-bar {
+  width: 72px; height: 4px;
+  background: var(--surface2);
+  border-radius: 99px; overflow: hidden;
+}
+.overall-bar-fill {
+  height: 100%; background: var(--accent);
+  border-radius: 99px; transition: width 0.35s ease;
+}
+.overall-pct { font-size: 12px; color: var(--text-dim); min-width: 30px; text-align: right; }
+
+.search-row { display: flex; gap: 7px; }
+
+.search-input {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  padding: 7px 11px;
+  outline: none;
+  transition: border-color 0.15s;
+  min-width: 0;
+}
+.search-input::placeholder { color: var(--text-faint); }
+.search-input:focus { border-color: var(--accent); }
+
+.filter-row { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; padding-bottom: 2px; }
+.filter-row::-webkit-scrollbar { display: none; }
+
+.filter-pill {
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 99px;
+  color: var(--text-dim);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.filter-pill.active-pending { background: var(--orange-dim); border-color: var(--orange); color: var(--orange); }
+.filter-pill.active-done { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+.filter-pill.active-high { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+.filter-pill.active-ongoing { background: var(--blue-dim); border-color: var(--blue); color: var(--blue); }
+.filter-pill.active-hold { background: var(--purple-dim); border-color: var(--purple); color: var(--purple); }
+.filter-pill.active-low { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+
+/* ── Content ── */
+.content { padding: 14px 14px 0; max-width: 620px; margin: 0 auto; }
+
+.top-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.add-section-btn {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--accent-dim);
+  border: 1px dashed var(--accent);
+  border-radius: var(--radius-sm);
+  color: var(--accent);
+  font-family: var(--font);
+  font-size: 13px; font-weight: 600;
+  padding: 7px 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.add-section-btn:hover { background: rgba(255,214,10,0.2); }
+
+.collapse-btn {
+  background: none; border: none;
+  color: var(--text-dim); font-family: var(--font);
+  font-size: 13px; cursor: pointer; padding: 4px 0;
+}
+
+/* ── Category ── */
+.category {
+  margin-bottom: 10px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+}
+
+.category-header {
+  display: flex; align-items: center; gap: 11px;
+  padding: 13px 14px;
+  background: var(--surface);
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s;
+}
+.category-header:hover { background: var(--surface2); }
+
+.cat-icon { font-size: 19px; flex-shrink: 0; width: 26px; text-align: center; }
+
+.cat-info { flex: 1; min-width: 0; }
+.cat-title { font-size: 15px; font-weight: 600; letter-spacing: -0.2px; }
+.cat-sub { font-size: 11px; color: var(--text-dim); margin-top: 1px; }
+
+/* Ring */
+.ring-wrap { flex-shrink: 0; position: relative; width: 34px; height: 34px; }
+.ring-svg { transform: rotate(-90deg); width: 34px; height: 34px; display: block; }
+.ring-track { fill: none; stroke: var(--surface2); stroke-width: 3; }
+.ring-fill { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset 0.35s ease; }
+.ring-pct {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 8.5px; font-weight: 800; color: var(--accent);
+}
+
+.cat-actions { display: flex; align-items: center; gap: 6px; }
+
+.icon-btn {
+  background: none; border: none;
+  color: var(--text-faint); font-size: 16px;
+  cursor: pointer; padding: 2px 4px;
+  border-radius: 4px;
+  transition: color 0.12s, background 0.12s;
+  line-height: 1;
+}
+.icon-btn:hover { color: var(--text-dim); background: var(--surface2); }
+.icon-btn.danger:hover { color: var(--red); }
+
+.chevron {
+  color: var(--text-faint); font-size: 12px;
+  transition: transform 0.18s; flex-shrink: 0; line-height: 1;
+}
+.category.open .chevron { transform: rotate(90deg); }
+
+.category-body {
+  display: none;
+  background: var(--bg);
+  border-top: 1px solid var(--border-soft);
+}
+.category.open .category-body { display: block; }
+
+/* ── Subsection ── */
+.subsection {
+  padding: 11px 14px 5px;
+  border-bottom: 1px solid rgba(72,72,74,0.35);
+}
+.subsection:last-child { border-bottom: none; padding-bottom: 11px; }
+
+.subsection-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 7px;
+}
+.subsection-title {
+  font-size: 10.5px; font-weight: 600;
+  letter-spacing: 0.55px; text-transform: uppercase;
+  color: var(--text-faint);
+}
+.sub-actions { display: flex; gap: 4px; align-items: center; }
+
+/* ── Todo item ── */
+.todo-item {
+  display: flex; align-items: flex-start; gap: 9px;
+  padding: 6px 0;
+  position: relative;
+}
+
+.item-check-btn {
+  flex-shrink: 0;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  margin-top: 2px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: all 0.13s;
+  background: transparent;
+}
+.todo-item:hover .item-check-btn { border-color: var(--green); }
+.todo-item.done .item-check-btn { background: var(--green); border-color: var(--green); }
+
+.check-icon { display: none; color: #000; font-size: 10px; font-weight: 900; line-height: 1; }
+.todo-item.done .check-icon { display: block; }
+
+.item-main { flex: 1; min-width: 0; }
+
+.item-label-row { display: flex; align-items: flex-start; gap: 6px; flex-wrap: wrap; }
+
+.item-text {
+  font-size: 14px; color: var(--text);
+  line-height: 1.45; transition: color 0.13s;
+  word-break: break-word;
+}
+.todo-item.done .item-text { color: var(--text-faint); text-decoration: line-through; text-decoration-color: var(--border); }
+
+/* Priority badge */
+.priority-badge {
+  display: inline-flex; align-items: center;
+  font-size: 10px; font-weight: 700;
+  padding: 2px 6px; border-radius: 4px;
+  white-space: nowrap; flex-shrink: 0;
+  cursor: pointer; border: 1px solid transparent;
+  transition: all 0.12s;
+  margin-top: 1px;
+}
+.priority-badge.high { background: var(--red-dim); color: var(--red); border-color: rgba(255,69,58,0.3); }
+.priority-badge.low { background: var(--accent-dim); color: var(--accent); border-color: rgba(255,214,10,0.3); }
+.priority-badge.ongoing { background: var(--blue-dim); color: var(--blue); border-color: rgba(10,132,255,0.3); }
+.priority-badge.hold { background: var(--purple-dim); color: var(--purple); border-color: rgba(191,90,242,0.3); }
+.priority-badge.none { background: var(--surface2); color: var(--text-faint); border-color: transparent; display: none; }
+
+.item-controls {
+  display: flex; align-items: center; gap: 3px;
+  opacity: 0; transition: opacity 0.12s;
+  flex-shrink: 0; margin-top: 1px;
+}
+.todo-item:hover .item-controls { opacity: 1; }
+
+/* Add task row */
+.add-task-row {
+  display: flex; gap: 6px; align-items: center;
+  padding: 4px 0 6px;
+}
+.add-task-input {
+  flex: 1;
+  background: var(--surface2);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-xs);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13.5px;
+  padding: 6px 10px;
+  outline: none;
+  transition: border-color 0.12s;
+  min-width: 0;
+}
+.add-task-input::placeholder { color: var(--text-faint); }
+.add-task-input:focus { border-color: var(--accent); }
+
+.add-task-submit {
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius-xs);
+  color: #000;
+  font-family: var(--font);
+  font-size: 13px; font-weight: 700;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: opacity 0.12s;
+  white-space: nowrap;
+}
+.add-task-submit:hover { opacity: 0.85; }
+
+/* ── Priority dropdown ── */
+.priority-menu {
+  position: fixed;
+  z-index: 999;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  min-width: 140px;
+  overflow: hidden;
+  display: none;
+}
+.priority-menu.open { display: block; }
+
+.priority-option {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: 13.5px;
+  transition: background 0.1s;
+}
+.priority-option:hover { background: var(--surface2); }
+.priority-option .dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+}
+.dot-high { background: var(--red); }
+.dot-low { background: var(--accent); }
+.dot-ongoing { background: var(--blue); }
+.dot-hold { background: var(--purple); }
+.dot-none { background: var(--text-faint); }
+
+/* ── Modal ── */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.18s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 20px;
+  width: 100%; max-width: 380px;
+  transform: translateY(8px);
+  transition: transform 0.18s;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+
+.modal-title {
+  font-size: 17px; font-weight: 700;
+  margin-bottom: 16px; letter-spacing: -0.3px;
+}
+
+.modal-field { margin-bottom: 13px; }
+.modal-label {
+  display: block; font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  color: var(--text-dim); margin-bottom: 5px;
+}
+.modal-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-xs);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14.5px;
+  padding: 9px 12px;
+  outline: none;
+  transition: border-color 0.12s;
+}
+.modal-input:focus { border-color: var(--accent); }
+.modal-input::placeholder { color: var(--text-faint); }
+
+.emoji-note { font-size: 11px; color: var(--text-faint); margin-top: 4px; }
+
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+
+.btn-cancel {
+  background: var(--surface2); border: 1px solid var(--border-soft);
+  border-radius: var(--radius-xs); color: var(--text-dim);
+  font-family: var(--font); font-size: 14px; font-weight: 500;
+  padding: 9px 18px; cursor: pointer; transition: background 0.12s;
+}
+.btn-cancel:hover { background: var(--surface3); }
+
+.btn-confirm {
+  background: var(--accent); border: none;
+  border-radius: var(--radius-xs); color: #000;
+  font-family: var(--font); font-size: 14px; font-weight: 700;
+  padding: 9px 18px; cursor: pointer; transition: opacity 0.12s;
+}
+.btn-confirm:hover { opacity: 0.85; }
+
+/* ── Toast ── */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  color: var(--text);
+  font-size: 13px; font-weight: 500;
+  padding: 9px 18px;
+  z-index: 999;
+  opacity: 0; pointer-events: none;
+  transition: all 0.2s;
+  white-space: nowrap;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── Empty ── */
+.empty-state {
+  text-align: center; padding: 50px 20px;
+  color: var(--text-faint); font-size: 14px; display: none;
+}
+.empty-state.show { display: block; }
+
+/* ── Add subsection prompt ── */
+.add-sub-row {
+  display: flex; gap: 6px; padding: 8px 14px 10px;
+  border-top: 1px dashed rgba(72,72,74,0.4);
+}
+.add-sub-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-soft);
+  color: var(--text-dim);
+  font-family: var(--font); font-size: 12px;
+  padding: 4px 0;
+  outline: none;
+  transition: border-color 0.12s;
+}
+.add-sub-input:focus { border-color: var(--accent); color: var(--text); }
+.add-sub-input::placeholder { color: var(--text-faint); }
+.add-sub-go {
+  background: none; border: none;
+  color: var(--accent); font-family: var(--font);
+  font-size: 12px; font-weight: 600;
+  cursor: pointer; padding: 2px 4px;
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+@media (min-width: 560px) {
+  .app-header { padding: 18px 20px 12px; }
+  .content { padding: 16px 20px 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="app-header">
+  <div class="header-top">
+    <h1 class="app-title">Master <span>List</span></h1>
+    <div class="overall-wrap">
+      <div class="overall-bar"><div class="overall-bar-fill" id="overallBar"></div></div>
+      <div class="overall-pct" id="overallPct">0%</div>
+    </div>
+  </div>
+  <div class="search-row">
+    <input class="search-input" type="search" placeholder="Search tasks…" id="searchInput" autocomplete="off">
+  </div>
+  <div class="filter-row">
+    <button class="filter-pill" data-filter="pending" onclick="toggleFilter('pending')">⏳ Pending</button>
+    <button class="filter-pill" data-filter="done" onclick="toggleFilter('done')">✅ Done</button>
+    <button class="filter-pill" data-filter="high" onclick="toggleFilter('high')">🔴 High</button>
+    <button class="filter-pill" data-filter="ongoing" onclick="toggleFilter('ongoing')">🔵 On-Going</button>
+    <button class="filter-pill" data-filter="hold" onclick="toggleFilter('hold')">🟣 Hold</button>
+    <button class="filter-pill" data-filter="low" onclick="toggleFilter('low')">🟡 Low</button>
+  </div>
+</header>
+
+<!-- Priority dropdown -->
+<div class="priority-menu" id="priorityMenu">
+  <div class="priority-option" onclick="setPriority('high')"><div class="dot dot-high"></div> High</div>
+  <div class="priority-option" onclick="setPriority('low')"><div class="dot dot-low"></div> Low</div>
+  <div class="priority-option" onclick="setPriority('ongoing')"><div class="dot dot-ongoing"></div> On-Going</div>
+  <div class="priority-option" onclick="setPriority('hold')"><div class="dot dot-hold"></div> Hold</div>
+  <div class="priority-option" onclick="setPriority('none')"><div class="dot dot-none"></div> None</div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">New Section</div>
+    <div class="modal-field">
+      <label class="modal-label" id="modalLabel">Section name</label>
+      <input class="modal-input" id="modalInput" placeholder="e.g. Work Goals" autocomplete="off">
+      <div class="emoji-note" id="modalHint">Tip: start with an emoji for an icon — e.g. 💼 Work Goals</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-confirm" id="modalConfirm" onclick="confirmModal()">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Content -->
+<div class="content">
+  <div class="top-actions">
+    <button class="add-section-btn" onclick="openAddSection()">＋ New section</button>
+    <button class="collapse-btn" id="collapseBtn" onclick="toggleAll()">Collapse all</button>
+  </div>
+  <div id="categoriesContainer"></div>
+  <div class="empty-state" id="emptyState">No tasks match your filter.</div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────
+const DEFAULT_DATA = {
+  categories: [
+    {
+      id: "faith", icon: "✝️", title: "Faith",
+      subsections: [
+        { id: "bs", title: "Bible Study", items: [
+          { id: "bs1", label: "2 times" },
+          { id: "bs2", label: "4 times" },
+          { id: "bs3", label: "8 times" },
+          { id: "bs4", label: "12 times" },
+        ]},
+        { id: "ba", title: "Bible App Streak", items: [
+          { id: "ba1", label: "7 day streak", done: true },
+          { id: "ba2", label: "10 day streak", done: true },
+          { id: "ba3", label: "14 day streak", done: true },
+          { id: "ba4", label: "20 day streak", done: true },
+          { id: "ba5", label: "30 day streak", done: true },
+          { id: "ba6", label: "45 day streak", done: true },
+          { id: "ba7", label: "60 day streak", done: true },
+          { id: "ba8", label: "90 day streak", done: true },
+          { id: "ba9", label: "120 day streak" },
+          { id: "ba10", label: "150 day streak" },
+          { id: "ba11", label: "200 day streak" },
+          { id: "ba12", label: "300 day streak" },
+        ]}
+      ]
+    },
+    {
+      id: "fitness", icon: "💪", title: "Fitness",
+      subsections: [
+        { id: "abs", title: "Abs", items: [{ id: "abs1", label: "Make them visible 😭" }]},
+        { id: "mv", title: "Movement", items: [
+          { id: "mv1", label: "Stretch daily" },
+          { id: "mv2", label: "7,000 steps daily" },
+        ]},
+        { id: "wt", title: "Weight", items: [
+          { id: "wt1", label: "155 lbs", done: true },
+          { id: "wt2", label: "153 lbs", done: true },
+          { id: "wt3", label: "151 lbs" },
+          { id: "wt4", label: "149 lbs" },
+          { id: "wt5", label: "145 lbs" },
+        ]},
+        { id: "gym", title: "Gym PRs", items: [
+          { id: "gym1", label: "2 plates bench" },
+          { id: "gym2", label: "3 plates squat (free weight)" },
+          { id: "gym3", label: "Deadlift 3 plates" },
+        ]}
+      ]
+    },
+    {
+      id: "selfcare", icon: "🌿", title: "Self-Care",
+      subsections: [
+        { id: "mind", title: "Mindset", items: [
+          { id: "sc1", label: "Prioritize loving yourself" }
+        ]},
+        { id: "fn", title: "Finch Streak", items: [
+          { id: "fn1", label: "7 day streak", done: true },
+          { id: "fn2", label: "10 day streak", done: true },
+          { id: "fn3", label: "14 day streak", done: true },
+          { id: "fn4", label: "20 day streak", done: true },
+          { id: "fn5", label: "30 day streak", done: true },
+          { id: "fn6", label: "45 day streak", done: true },
+          { id: "fn7", label: "60 day streak", done: true },
+          { id: "fn8", label: "90 day streak", done: true },
+          { id: "fn9", label: "120 day streak" },
+          { id: "fn10", label: "150 day streak" },
+          { id: "fn11", label: "200 day streak" },
+          { id: "fn12", label: "300 day streak" },
+        ]}
+      ]
+    },
+    {
+      id: "reading", icon: "📚", title: "Reading",
+      subsections: [
+        { id: "sanderson", title: "Brandon Sanderson", items: [
+          { id: "san1", label: "Phase 1 — Mistborn Series (The Final Empire, Well of Ascension, Hero of Ages)" },
+          { id: "san2", label: "Phase 2 — Standalone (Warbreaker)" },
+          { id: "san3", label: "Phase 3 — The Big Epic (Way of Kings → Wind and Truth)" },
+          { id: "san4", label: "Phase 4 — New Favourites (Tress, Yumi, The Sunlit Man)" },
+        ]},
+        { id: "king", title: "Stephen King", items: [
+          { id: "king1", label: "Phase 1 — Dip Your Toes (Fairy Tale, 11/22/63, The Shining)" },
+        ]}
+      ]
+    },
+    {
+      id: "entertainment", icon: "🎮", title: "Gaming & Entertainment",
+      subsections: [
+        { id: "tv", title: "TV Shows", items: [
+          { id: "tv1", label: "The Boys — Rewatch" },
+          { id: "tv2", label: "Rick and Morty — Whole thing again" },
+          { id: "tv3", label: "South Park — Whole thing again" },
+        ]},
+        { id: "anime", title: "Anime", items: [
+          { id: "an1", label: "Chainsaw Man — Whole thing" },
+          { id: "an2", label: "Solo Leveling — Whole thing" },
+          { id: "an3", label: "MHA Vigilantes — Entire thing" },
+          { id: "an4", label: "JJK — Season 1", done: true },
+          { id: "an5", label: "JJK — Season 2", done: true },
+          { id: "an6", label: "JJK — Season 3" },
+          { id: "an7", label: "Frieren — Entire thing" },
+        ]},
+        { id: "gaming", title: "Gaming", items: [
+          { id: "gm1", label: "Baldur's Gate — Maybe" },
+          { id: "gm2", label: "Expedition 33 — Maybe" },
+          { id: "gm3", label: "Minecraft — Beat in Hardcore mode" },
+          { id: "gm4", label: "Elden Ring — Beat the game 😭" },
+          { id: "gm5", label: "Palworld — Beat the best trainer" },
+          { id: "gm6", label: "Roria Conquest — Be the champion" },
+        ]}
+      ]
+    },
+    {
+      id: "school", icon: "🎓", title: "School",
+      subsections: [
+        { id: "idm", title: "IDM1020", items: [
+          { id: "sch1", label: "Redo Exercises 1–4" }
+        ]}
+      ]
+    },
+    {
+      id: "asap", icon: "🔥", title: "ASAP",
+      subsections: [
+        { id: "urgent", title: "Do these now", items: [
+          { id: "as1", label: "File Taxes", priority: "high" },
+          { id: "as2", label: "Continue Co-op application — submit right after registering for Fall/Winter 2026–2027", priority: "high" },
+          { id: "as3", label: "Start studying for IDM1010", priority: "high" },
+          { id: "as4", label: "Add driving lessons in calendar" },
+          { id: "as5", label: "Buy clothes from Uniqlo" },
+          { id: "as6", label: "Check out Call It Spring + other shoe stores for sizes" },
+        ]},
+        { id: "noturgent", title: "Not Urgent", items: [
+          { id: "nu1", label: "Fix LinkedIn" }
+        ]}
+      ]
+    }
+  ]
+};
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+const STORE_KEY = "masterlist_v3";
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+
+function saveData() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(appData)); } catch {}
+}
+
+let appData = loadData();
+
+// Track checked/priority state per item id
+// Items carry done/priority directly in appData now
+function getItem(itemId) {
+  for (const cat of appData.categories) {
+    for (const sub of cat.subsections) {
+      const it = sub.items.find(i => i.id === itemId);
+      if (it) return it;
+    }
+  }
+  return null;
+}
+
+// ─────────────────────────────────────────────
+// FILTER / SEARCH STATE
+// ─────────────────────────────────────────────
+let activeFilter = null;
+let searchQuery = "";
+let allExpanded = true;
+
+// ─────────────────────────────────────────────
+// UID
+// ─────────────────────────────────────────────
+function uid() {
+  return Math.random().toString(36).slice(2, 9);
+}
+
+// ─────────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────────
+function render() {
+  const container = document.getElementById("categoriesContainer");
+  container.innerHTML = "";
+  const q = searchQuery.toLowerCase();
+  let anyVisible = false;
+
+  appData.categories.forEach(cat => {
+    const allItems = cat.subsections.flatMap(s => s.items);
+    const totalCount = allItems.length;
+    const doneCount = allItems.filter(i => i.done).length;
+
+    const r = 13, circ = 2 * Math.PI * r;
+    const pct = totalCount === 0 ? 0 : Math.round((doneCount / totalCount) * 100);
+    const offset = circ - (pct / 100) * circ;
+
+    let subsHTML = "";
+    let catVisible = false;
+
+    cat.subsections.forEach(sub => {
+      let itemsHTML = "";
+      let subVisible = false;
+
+      sub.items.forEach(item => {
+        const isDone = !!item.done;
+        const priority = item.priority || "none";
+
+        if (activeFilter === "pending" && isDone) return;
+        if (activeFilter === "done" && !isDone) return;
+        if (activeFilter === "high" && priority !== "high") return;
+        if (activeFilter === "ongoing" && priority !== "ongoing") return;
+        if (activeFilter === "hold" && priority !== "hold") return;
+        if (activeFilter === "low" && priority !== "low") return;
+
+        if (q && !item.label.toLowerCase().includes(q)
+               && !sub.title.toLowerCase().includes(q)
+               && !cat.title.toLowerCase().includes(q)) return;
+
+        subVisible = true;
+        catVisible = true;
+
+        const prioLabel = { high: "High", low: "Low", ongoing: "On-Going", hold: "Hold", none: "" }[priority] || "";
+        const prioBadge = priority !== "none"
+          ? `<span class="priority-badge ${priority}" onclick="openPriorityMenu(event,'${item.id}')">${prioLabel}</span>`
+          : `<span class="priority-badge none" onclick="openPriorityMenu(event,'${item.id}')"></span>`;
+
+        itemsHTML += `
+          <div class="todo-item ${isDone ? "done" : ""}" id="item_${item.id}">
+            <div class="item-check-btn" onclick="toggleDone('${item.id}')">
+              <span class="check-icon">✓</span>
+            </div>
+            <div class="item-main">
+              <div class="item-label-row">
+                <span class="item-text">${escHtml(item.label)}</span>
+                ${prioBadge}
+              </div>
+            </div>
+            <div class="item-controls">
+              <button class="icon-btn" title="Set priority" onclick="openPriorityMenu(event,'${item.id}')">⚑</button>
+              <button class="icon-btn danger" title="Remove task" onclick="removeItem('${cat.id}','${sub.id}','${item.id}')">✕</button>
+            </div>
+          </div>`;
+      });
+
+      if (!subVisible && (activeFilter || q)) return;
+
+      const addRowId = `addrow_${cat.id}_${sub.id}`;
+      subsHTML += `
+        <div class="subsection" id="sub_${sub.id}">
+          <div class="subsection-head">
+            <div class="subsection-title">${escHtml(sub.title)}</div>
+            <div class="sub-actions">
+              <button class="icon-btn danger" title="Remove subsection" onclick="removeSubsection('${cat.id}','${sub.id}')">✕</button>
+            </div>
+          </div>
+          ${itemsHTML}
+          <div class="add-task-row" id="${addRowId}">
+            <input class="add-task-input" placeholder="Add a task…" id="inp_${cat.id}_${sub.id}"
+              onkeydown="if(event.key==='Enter') addTask('${cat.id}','${sub.id}')" autocomplete="off">
+            <button class="add-task-submit" onclick="addTask('${cat.id}','${sub.id}')">Add</button>
+          </div>
+        </div>`;
+    });
+
+    // Add subsection input
+    subsHTML += `
+      <div class="add-sub-row">
+        <input class="add-sub-input" placeholder="+ New subsection name…" id="subinp_${cat.id}"
+          onkeydown="if(event.key==='Enter') addSubsection('${cat.id}')">
+        <button class="add-sub-go" onclick="addSubsection('${cat.id}')">Add</button>
+      </div>`;
+
+    const catEl = document.createElement("div");
+    catEl.className = "category" + (allExpanded ? " open" : "");
+    catEl.id = "cat_" + cat.id;
+    if (!catVisible && (activeFilter || q)) catEl.style.display = "none";
+    else anyVisible = true;
+
+    catEl.innerHTML = `
+      <div class="category-header" onclick="toggleCat('${cat.id}')">
+        <div class="cat-icon">${cat.icon}</div>
+        <div class="cat-info">
+          <div class="cat-title">${escHtml(cat.title)}</div>
+          <div class="cat-sub">${doneCount} / ${totalCount} completed</div>
+        </div>
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 34 34">
+            <circle class="ring-track" cx="17" cy="17" r="${r}"/>
+            <circle class="ring-fill" cx="17" cy="17" r="${r}"
+              stroke-dasharray="${circ.toFixed(2)}"
+              stroke-dashoffset="${offset.toFixed(2)}"/>
+          </svg>
+          <div class="ring-pct">${pct}%</div>
+        </div>
+        <div class="cat-actions" onclick="event.stopPropagation()">
+          <button class="icon-btn danger" title="Remove section" onclick="removeCategory('${cat.id}')">✕</button>
+        </div>
+        <span class="chevron">›</span>
+      </div>
+      <div class="category-body">${subsHTML}</div>`;
+
+    container.appendChild(catEl);
+  });
+
+  document.getElementById("emptyState").classList.toggle("show", !anyVisible);
+  updateOverall();
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+// ─────────────────────────────────────────────
+// OVERALL PROGRESS
+// ─────────────────────────────────────────────
+function updateOverall() {
+  const all = appData.categories.flatMap(c => c.subsections.flatMap(s => s.items));
+  const total = all.length;
+  const done = all.filter(i => i.done).length;
+  const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+  document.getElementById("overallBar").style.width = pct + "%";
+  document.getElementById("overallPct").textContent = pct + "%";
+}
+
+// ─────────────────────────────────────────────
+// TOGGLE DONE
+// ─────────────────────────────────────────────
+function toggleDone(itemId) {
+  const item = getItem(itemId);
+  if (!item) return;
+  item.done = !item.done;
+  saveData();
+  render();
+}
+
+// ─────────────────────────────────────────────
+// PRIORITY MENU
+// ─────────────────────────────────────────────
+let activePriorityItemId = null;
+
+function openPriorityMenu(e, itemId) {
+  e.stopPropagation();
+  activePriorityItemId = itemId;
+  const menu = document.getElementById("priorityMenu");
+  menu.classList.add("open");
+  // Position near click
+  const x = Math.min(e.clientX, window.innerWidth - 160);
+  const y = Math.min(e.clientY + 6, window.innerHeight - 220);
+  menu.style.left = x + "px";
+  menu.style.top = y + "px";
+}
+
+function setPriority(p) {
+  if (!activePriorityItemId) return;
+  const item = getItem(activePriorityItemId);
+  if (item) { item.priority = p; saveData(); render(); }
+  closePriorityMenu();
+}
+
+function closePriorityMenu() {
+  document.getElementById("priorityMenu").classList.remove("open");
+  activePriorityItemId = null;
+}
+
+document.addEventListener("click", (e) => {
+  if (!document.getElementById("priorityMenu").contains(e.target)) {
+    closePriorityMenu();
+  }
+});
+
+// ─────────────────────────────────────────────
+// ADD TASK
+// ─────────────────────────────────────────────
+function addTask(catId, subId) {
+  const inp = document.getElementById(`inp_${catId}_${subId}`);
+  if (!inp) return;
+  const label = inp.value.trim();
+  if (!label) return;
+
+  const cat = appData.categories.find(c => c.id === catId);
+  if (!cat) return;
+  const sub = cat.subsections.find(s => s.id === subId);
+  if (!sub) return;
+
+  sub.items.push({ id: uid(), label });
+  saveData();
+  render();
+  // Re-focus
+  const newInp = document.getElementById(`inp_${catId}_${subId}`);
+  if (newInp) { newInp.focus(); }
+  showToast("Task added ✓");
+}
+
+// ─────────────────────────────────────────────
+// REMOVE TASK
+// ─────────────────────────────────────────────
+function removeItem(catId, subId, itemId) {
+  const cat = appData.categories.find(c => c.id === catId);
+  if (!cat) return;
+  const sub = cat.subsections.find(s => s.id === subId);
+  if (!sub) return;
+  sub.items = sub.items.filter(i => i.id !== itemId);
+  saveData();
+  render();
+  showToast("Task removed");
+}
+
+// ─────────────────────────────────────────────
+// ADD SUBSECTION
+// ─────────────────────────────────────────────
+function addSubsection(catId) {
+  const inp = document.getElementById(`subinp_${catId}`);
+  if (!inp) return;
+  const title = inp.value.trim();
+  if (!title) return;
+  const cat = appData.categories.find(c => c.id === catId);
+  if (!cat) return;
+  cat.subsections.push({ id: uid(), title, items: [] });
+  saveData();
+  render();
+  // Re-open cat
+  const catEl = document.getElementById("cat_" + catId);
+  if (catEl && !catEl.classList.contains("open")) catEl.classList.add("open");
+  showToast("Subsection added ✓");
+}
+
+// ─────────────────────────────────────────────
+// REMOVE SUBSECTION
+// ─────────────────────────────────────────────
+function removeSubsection(catId, subId) {
+  const cat = appData.categories.find(c => c.id === catId);
+  if (!cat) return;
+  if (cat.subsections.length === 1) { showToast("Can't remove the last subsection"); return; }
+  cat.subsections = cat.subsections.filter(s => s.id !== subId);
+  saveData();
+  render();
+  showToast("Subsection removed");
+}
+
+// ─────────────────────────────────────────────
+// ADD SECTION (modal)
+// ─────────────────────────────────────────────
+let modalMode = null;
+
+function openAddSection() {
+  modalMode = "section";
+  document.getElementById("modalTitle").textContent = "New Section";
+  document.getElementById("modalLabel").textContent = "Section name";
+  document.getElementById("modalInput").placeholder = "e.g. 💼 Work Goals";
+  document.getElementById("modalHint").textContent = "Tip: start with an emoji to set the icon — e.g. 💼 Work Goals";
+  document.getElementById("modalConfirm").textContent = "Add Section";
+  document.getElementById("modalInput").value = "";
+  document.getElementById("modal").classList.add("open");
+  setTimeout(() => document.getElementById("modalInput").focus(), 150);
+}
+
+function closeModal() {
+  document.getElementById("modal").classList.remove("open");
+  modalMode = null;
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById("modal")) closeModal();
+}
+
+function confirmModal() {
+  const val = document.getElementById("modalInput").value.trim();
+  if (!val) return;
+
+  if (modalMode === "section") {
+    // Parse leading emoji as icon
+    const emojiMatch = val.match(/^(\p{Emoji_Presentation}|\p{Emoji}\uFE0F)\s*/u);
+    const icon = emojiMatch ? emojiMatch[0].trim() : "📋";
+    const title = emojiMatch ? val.slice(emojiMatch[0].length).trim() || val : val;
+
+    appData.categories.push({
+      id: uid(), icon, title,
+      subsections: [{ id: uid(), title: "Tasks", items: [] }]
+    });
+    saveData();
+    render();
+    allExpanded = true;
+    // Open the new cat
+    const lastCat = appData.categories[appData.categories.length - 1];
+    setTimeout(() => {
+      const el = document.getElementById("cat_" + lastCat.id);
+      if (el) el.classList.add("open");
+    }, 50);
+    showToast("Section added ✓");
+  }
+
+  closeModal();
+}
+
+document.getElementById("modalInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") confirmModal();
+  if (e.key === "Escape") closeModal();
+});
+
+// ─────────────────────────────────────────────
+// REMOVE CATEGORY
+// ─────────────────────────────────────────────
+function removeCategory(catId) {
+  if (appData.categories.length === 1) { showToast("Can't remove the last section"); return; }
+  appData.categories = appData.categories.filter(c => c.id !== catId);
+  saveData();
+  render();
+  showToast("Section removed");
+}
+
+// ─────────────────────────────────────────────
+// TOGGLE CAT OPEN/CLOSE
+// ─────────────────────────────────────────────
+function toggleCat(id) {
+  const el = document.getElementById("cat_" + id);
+  if (el) el.classList.toggle("open");
+}
+
+// ─────────────────────────────────────────────
+// COLLAPSE ALL
+// ─────────────────────────────────────────────
+function toggleAll() {
+  allExpanded = !allExpanded;
+  document.getElementById("collapseBtn").textContent = allExpanded ? "Collapse all" : "Expand all";
+  document.querySelectorAll(".category").forEach(el => el.classList.toggle("open", allExpanded));
+}
+
+// ─────────────────────────────────────────────
+// FILTER
+// ─────────────────────────────────────────────
+function toggleFilter(f) {
+  const btn = document.querySelector(`[data-filter="${f}"]`);
+  if (activeFilter === f) {
+    activeFilter = null;
+    btn.className = "filter-pill";
+  } else {
+    activeFilter = f;
+    document.querySelectorAll(".filter-pill").forEach(b => b.className = "filter-pill");
+    btn.classList.add(`active-${f}`);
+  }
+  render();
+}
+
+// ─────────────────────────────────────────────
+// SEARCH
+// ─────────────────────────────────────────────
+document.getElementById("searchInput").addEventListener("input", function () {
+  searchQuery = this.value.trim();
+  if (searchQuery) allExpanded = true;
+  render();
+});
+
+// ─────────────────────────────────────────────
+// TOAST
+// ─────────────────────────────────────────────
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
